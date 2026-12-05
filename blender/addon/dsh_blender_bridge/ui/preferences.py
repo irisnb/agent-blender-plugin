@@ -30,7 +30,7 @@ class DSHBB_AddonPreferences(bpy.types.AddonPreferences):
     )
     gateway_port: IntProperty(
         name="Gateway Port",
-        description="Port of the local DSH Gateway WebSocket endpoint (default "
+        description="Port of the local Agent Blender MCP Gateway WebSocket endpoint (default "
                     f"{GATEWAY_DEFAULT_PORT}; the DSHBB_GATEWAY_PORT environment "
                     "variable overrides this)",
         default=GATEWAY_DEFAULT_PORT,
@@ -76,7 +76,7 @@ class DSHBB_AddonPreferences(bpy.types.AddonPreferences):
         layout = self.layout
 
         # Connection section
-        layout.label(text="DSH Gateway:", icon='URL')
+        layout.label(text="MCP Gateway:", icon='URL')
         connection_box = layout.box()
         connection_box.prop(self, "gateway_port", text="Gateway Port")
 
@@ -95,7 +95,7 @@ class DSHBB_AddonPreferences(bpy.types.AddonPreferences):
             text="Install missing prerequisites",
         )
         display_box.label(
-            text="同一份计划也由终端 /blender doctor --fix 使用；一键只执行 Gateway 给出的 pkexec 命令",
+            text="也可在终端执行 agent-blender-mcp --doctor 检查依赖；一键只执行 Gateway 给出的安装计划",
             icon='INFO',
         )
 

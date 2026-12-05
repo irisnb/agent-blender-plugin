@@ -15,7 +15,7 @@ export async function executePreset(
     return toolError(
       'backend_unreachable',
       '后端不可用（127.0.0.1:' + String(port) + '）',
-      '确认 DSH Gateway 在运行（宿主自动启动），再重试；Gateway 只有一份，不要另起后端。',
+      '确认本地 MCP Gateway 在运行（agent-blender-mcp 自动启动），再重试；Gateway 只有一份，不要另起后端。',
     )
   const op = text(args.op) || 'list'
   const built = buildPresetArgs(args)

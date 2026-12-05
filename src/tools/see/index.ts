@@ -1,7 +1,6 @@
 /** blender_see：GUI 视点捕获（viewpoint=viewport|camera|custom，mode=frame|sequence）。 */
 import { vTool } from '../../contracts/tool.js'
 import type { HostContext } from '../../host/context.js'
-import { ANY_SCHEMA } from '../schema-diagnostic.js'
 import { T } from '../../constants.js'
 import { renderOne } from '../../ui/cards.js'
 import { requireReadySession } from '../shared/session.js'
@@ -66,7 +65,14 @@ function buildSeeTool(ctx: HostContext, port: number) {
         description: '目标 GUI 会话 id；多实例必填，blender_session action=list 可看',
       },
     },
-    output: { schema: ANY_SCHEMA, render: renderOne },
+    annotations: {
+      title: 'Blender Viewport Capture',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    output: { render: renderOne },
     isConcurrencySafe: () => true,
     timeoutMs: T.watch,
     async execute(args: Record<string, unknown>) {

@@ -31,13 +31,21 @@ function firstText(...values: unknown[]): string {
   return ''
 }
 
+const DEFAULT_MCP_SESSION_ID = `mcp-session-${process.pid}`
+const DEFAULT_MCP_AGENT_ID = 'mcp-agent'
+
 /** Derive the durable caller identity from the host's exec/agent objects. */
 export function callerFromExec(exec: unknown): CallerInfo {
   const e = record(exec)
   const agent = record(e.agent)
   const session = record(agent.session)
   const parent = record(agent.parent)
-  const agentId = firstText(agent.id, agent.agentId, 'unknown-agent')
+  const agentId = firstText(
+    agent.id,
+    agent.agentId,
+    process.env.MCP_AGENT_ID,
+    DEFAULT_MCP_AGENT_ID,
+  )
   const parentAgentId = firstText(
     agent.parentAgentId,
     parent.id,
@@ -48,8 +56,9 @@ export function callerFromExec(exec: unknown): CallerInfo {
     session.id,
     agent.sessionId,
     e.dshSessionId,
+    process.env.MCP_SESSION_ID,
     process.env.DSH_SESSION_ID,
-    'unknown-session',
+    DEFAULT_MCP_SESSION_ID,
   )
   // Same stable identity the Gateway owner record uses (survives plugin reload).
   const hostId = hostIdentity()

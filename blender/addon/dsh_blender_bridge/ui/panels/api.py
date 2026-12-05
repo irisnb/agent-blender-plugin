@@ -17,7 +17,7 @@ class DSHBB_PT_EnvModelAPI(bpy.types.Panel):
     bl_idname = "DSHBB_PT_EnvModelAPI"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "DSH Blender Bridge"
+    bl_category = "Agent Blender"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):

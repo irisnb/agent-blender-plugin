@@ -1,7 +1,6 @@
 /** blender_session：GUI 会话生命周期、所有权、写权限 scope、pause 与事务快照。 */
 import { vTool } from '../../contracts/tool.js'
 import type { HostContext } from '../../host/context.js'
-import { ANY_SCHEMA } from '../schema-diagnostic.js'
 import { T } from '../../constants.js'
 import { renderOne } from '../../ui/cards.js'
 import { executeSession } from './execute.js'
@@ -34,9 +33,9 @@ function buildSessionTool(ctx: HostContext, port: number) {
       },
       target_agent_id: {
         type: 'string',
-        description: 'grant 的目标 agent id（同 DSH session 内）',
+        description: 'grant 的目标 agent id（同 session 内）',
       },
-      target_dsh_session_id: { type: 'string', description: 'grant 的目标 DSH session id' },
+      target_dsh_session_id: { type: 'string', description: 'grant 的目标 session id' },
       target_host_id: { type: 'string', description: 'grant 的目标 host id' },
       grant_id: { type: 'string', description: 'revoke 的 grant id' },
       ttl_ms: { type: 'integer', description: 'grant 有效期毫秒（默认由 Gateway 决定）' },
@@ -53,7 +52,14 @@ function buildSessionTool(ctx: HostContext, port: number) {
       backup: { type: 'boolean', description: 'txn restore：是否先留 pre_restore 备份' },
       force: { type: 'boolean', description: '保留参数：由 Gateway 决定是否接受强抢语义' },
     },
-    output: { schema: ANY_SCHEMA, render: renderOne },
+    annotations: {
+      title: 'Blender Session & Transactions',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    output: { render: renderOne },
     isConcurrencySafe: () => true,
     timeoutMs: T.txn,
     async execute(args: Record<string, unknown>) {

@@ -147,11 +147,41 @@ export async function executeInspect(
       BACKEND_HINT,
     )
   const command = text(args.command).trim() || 'help'
+  if (command === 'sent_selection' || command === 'selection') {
+    try {
+      const data = await backendJson(port, '/host/selection/latest', 10000)
+      const params = jsonPayload(args.args)
+      if (params.consume === true && typeof data.seq === 'number' && data.seq > 0) {
+        try {
+          await backendPost(port, '/host/selection/consume', { seq: data.seq }, 5000)
+        } catch {
+          /* best-effort consume */
+        }
+      }
+      return { text: JSON.stringify(data, null, 2) }
+    } catch (e: unknown) {
+      return toolError('backend_error', 'INSPECT sent_selection 失败 · ' + text(e), BACKEND_HINT)
+    }
+  }
+  if (command === 'scene_items') {
+    try {
+      const data = await backendJson(port, '/host/scene-items', 10000)
+      return { text: JSON.stringify(data, null, 2) }
+    } catch (e: unknown) {
+      return toolError('backend_error', 'INSPECT scene_items 失败 · ' + text(e), BACKEND_HINT)
+    }
+  }
   if (command === 'help') {
     const got = await fetchRows(port)
     if (!('ok' in got)) return got
     const rows = rowsOf(got.body)
-    return { text: formatHelp(rows, got.body.scene, got.body.file) }
+    return {
+      text:
+        formatHelp(rows, got.body.scene, got.body.file) +
+        '\n\n[MCP Host 快捷只读命令]\n' +
+        '  sent_selection (别名 selection)  读取用户在 Blender N 面板点击“发送选中到 MCP”推上来的最新选中物体（args={"consume":true} 可标记已消费）\n' +
+        '  scene_items                      极速读取当前场景的对象/材质/集合清单',
+    }
   }
   const target = WRONG_TOOL[command]
   if (target) return wrongTool(command, target)

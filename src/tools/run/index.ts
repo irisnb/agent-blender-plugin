@@ -1,7 +1,6 @@
 /** blender_run：唯一作业入口（render / headless 有界队列）。 */
 import { vTool } from '../../contracts/tool.js'
 import type { HostContext } from '../../host/context.js'
-import { ANY_SCHEMA } from '../schema-diagnostic.js'
 import { T } from '../../constants.js'
 import { renderOne } from '../../ui/cards.js'
 import { executeRun } from './execute.js'
@@ -44,7 +43,7 @@ function buildRunTool(ctx: HostContext, port: number) {
         type: 'string',
         description: 'list：按状态过滤 queued/assigned/running/completed/failed/canceled',
       },
-      owner: { type: 'string', description: 'list：按 DSH session id 过滤' },
+      owner: { type: 'string', description: 'list：按 session id 过滤' },
       file: { type: 'string', description: 'render：.blend 路径；headless：可选 .blend' },
       output: { type: 'string', description: OUTPUT_DESC },
       outdir: { type: 'string', description: OUTDIR_DESC },
@@ -84,11 +83,18 @@ function buildRunTool(ctx: HostContext, port: number) {
         description: 'tune：status | analyze | apply | revert | help（默认 status）',
       },
     },
-    output: { schema: ANY_SCHEMA, render: renderOne },
+    annotations: {
+      title: 'Blender Background Render & Headless Jobs',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    output: { render: renderOne },
     isConcurrencySafe: () => false,
     timeoutMs: T.headless,
-    async execute(args: Record<string, unknown>) {
-      return executeRun(port, args)
+    async execute(args: Record<string, unknown>, exec) {
+      return executeRun(port, args, exec)
     },
   })
 }

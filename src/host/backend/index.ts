@@ -83,14 +83,14 @@ export function checkGatewayOwnership(
     root_cause:
       '端口 ' +
       String(port) +
-      ' 上的 Gateway 属于另一个 DSH host（hostId=' +
+      ' 上的 Gateway 属于另一个宿主实例（hostId=' +
       ownerHost +
       (ownerPid === null ? '' : ' pid=' + String(ownerPid)) +
-      '）；本 host 不共享、不 attach、不复用该 Gateway。',
-    fix: '停止占用该端口的另一个 DSH host，或为本 host 设置不同的 DSH_BLENDER_GATEWAY_PORT。',
+      '）；本进程不共享、不 attach、不复用该 Gateway。',
+    fix: '停止占用该端口的另一个进程，或使用 --port / AGENT_BLENDER_PORT 指定独立端口。',
     fallback: {
       kind: 'unavailable',
-      summary: '本 host 未接管另一个 DSH host 的 Gateway；需要独立端口或先停止对方。',
+      summary: '未接管其他宿主的 Gateway；需要独立端口或先停止对方。',
     },
     evidence: { port, owner: gateway },
   }

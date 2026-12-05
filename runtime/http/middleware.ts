@@ -4,7 +4,7 @@ import type { IncomingMessage } from 'node:http'
 import { readBody } from './response.js'
 import type { LeaseStore } from './lease-store.js'
 import type { SessionRegistry } from '../core/sessions/registry.js'
-import { isReadOnlyRouteOp } from '#shared/protocol/op-policy.generated.js'
+import { isReadOnlyRouteOp, PLAN_HOST_LOCAL } from '#shared/protocol/op-policy.generated.js'
 import { COMMAND_CATALOG } from '../catalog/commands.js'
 import { PLAN_SESSION_READ_OPS } from '#shared/protocol/op-policy.generated.js'
 import type { RequestContext } from './context.js'
@@ -69,6 +69,13 @@ export function createRouteGate(deps: {
     if (spec.opPolicy === 'plan') {
       const args = (payload.args || {}) as Record<string, unknown>
       const sessionReadOp = sessionRead.has(op)
+      const hostLocalOp =
+        PLAN_HOST_LOCAL.has(op) ||
+        op === 'catalog' ||
+        op === 'catalog_help' ||
+        op === 'help' ||
+        op === 'help_all'
+      if (hostLocalOp) return null
       if (args.dry_run === true && !sessionReadOp) return null
       if (sessionReadOp)
         return deps.leases.gate(ctx.caller, deps.sessions, payload, { readOnly: true })

@@ -3,13 +3,13 @@
 schema_version = "1.0.0"
 id = "dsh_blender_bridge"
 version = "2.1.1"
-name = "DSH Blender Bridge"
-tagline = "Drive Blender from DeepSeek Harness"
+name = "Agent Blender Bridge"
+tagline = "Drive Blender from any MCP AI Agent"
 maintainer = "sixtysevenlf <sixtysevenlf@users.noreply.github.com>"
 type = "add-on"
 blender_version_min = "4.2.0"
 license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
-network = "Connect to the local DSH Gateway over loopback"
+network = "Connect to the local Agent Blender MCP Gateway over loopback"
 files = "Read local asset paths and write render outputs"

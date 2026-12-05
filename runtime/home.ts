@@ -68,6 +68,14 @@ export function resolveHome(
   env: NodeJS.ProcessEnv = process.env,
   homedir: string = os.homedir(),
 ): HomeResolution {
+  const explicitAgent = cleanEnv(env.AGENT_BLENDER_HOME)
+  if (explicitAgent) {
+    return {
+      home: path.resolve(explicitAgent),
+      source: 'env',
+      requestedFrom: 'AGENT_BLENDER_HOME=' + explicitAgent,
+    }
+  }
   const explicit = cleanEnv(env.DSH_BLENDER_HOME)
   if (explicit) {
     return {
@@ -85,9 +93,9 @@ export function resolveHome(
     }
   }
   return {
-    home: path.join(homedir, '.dsh', HOME_DIR),
+    home: path.join(homedir, '.agent-blender'),
     source: 'default',
-    requestedFrom: '~/.dsh',
+    requestedFrom: '~/.agent-blender',
   }
 }
 

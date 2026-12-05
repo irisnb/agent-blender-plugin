@@ -38,6 +38,7 @@ export default defineConfig([
     'runtime/ext/**',
     'skills/**',
     'docs/**',
+    'legacy/**',
     'blender/addon/**',
     '**/*.d.ts',
   ]),
@@ -92,6 +93,7 @@ export default defineConfig([
         { type: 'tui', pattern: 'src/tui' },
         { type: 'headless', pattern: 'src/headless' },
         { type: 'client', pattern: 'src/client' },
+        { type: 'mcp', pattern: 'src/mcp' },
         { type: 'utils', pattern: 'src/utils' },
       ],
       'boundaries/files': [
@@ -114,7 +116,15 @@ export default defineConfig([
             },
             {
               from: { file: { categories: 'entry' } },
-              allow: { to: { element: { types: ['utils'] } } },
+              allow: { to: { element: { types: ['mcp', 'utils'] } } },
+            },
+            {
+              from: { element: { type: 'mcp' } },
+              allow: { to: { element: { types: ['constants', 'contracts', 'host'] } } },
+            },
+            {
+              from: { element: { type: 'mcp' } },
+              allow: { to: { file: { categories: ['constants', 'plugin'] } } },
             },
             {
               from: { element: { type: 'tools' } },

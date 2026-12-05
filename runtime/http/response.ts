@@ -90,6 +90,7 @@ function hostErrText(e: unknown): string {
 }
 /** `@` 提及的 limit：夹到 [1,1000]，默认 200（旧 viewstore 口径，路由还在用）。 */
 function clampItemsLimit(v: unknown, dflt = 200): number {
+  if (v === null || v === undefined || String(v).trim() === '') return dflt
   const n = Number(v)
   if (!Number.isFinite(n)) return dflt
   return Math.max(1, Math.min(1000, Math.round(n)))

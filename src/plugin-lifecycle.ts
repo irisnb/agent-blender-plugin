@@ -70,10 +70,14 @@ export function registerLifecycle(ctx: HostContext, port: number, autoStart: boo
     return () => clearInterval(wd)
   }, 'dsh-blender-plugin: watchdog')
 
-  ctx.effect(
-    () => () => {
-      killChildHandle()
-    },
-    'dsh-blender-plugin: backend',
-  )
+  // Persistent daemon mode: keep the detached Gateway alive after an MCP client disconnects
+  // so background render/headless jobs and Blender addon connections survive chat window restarts.
+  if (process.env.AGENT_BLENDER_KILL_ON_EXIT === '1') {
+    ctx.effect(
+      () => () => {
+        killChildHandle()
+      },
+      'agent-blender-mcp: backend',
+    )
+  }
 }

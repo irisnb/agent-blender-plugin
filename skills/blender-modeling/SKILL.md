@@ -220,6 +220,11 @@ license: MIT（融合自 RobLe3/cc-blender-skill 与 arjun988/blender-skills，�
 - 只看 ok 会误判：ok=true 只表示程序跑完；结论在 verdict/state 里。
 - gate 里 skipped 也会把顶层压成 degraded；跳过不是通过，必须补参数或显式记录为未检查。
 
+**铁律 D：单模型单网格（严禁用集合代替单个模型）。**
+- 每个独立模型/资产（如一节火车、一张长椅、一个垃圾桶、一台机甲、一栋建筑）**必须是一个单独的网格物体（Single Mesh Object，多材质槽，原点在底部中心）**。
+- **严禁用一个 Collection（集合）装一堆散件方块来代替一个模型**；集合只用于场景级分类管理多个独立资产，绝不把单个模型拆成几十个散盒子。
+- 优先单网格连续拓扑建模（`extrude` / `loop_cut` / `inset` 真凹陷 / `bevel` / `SubSurf` / 布尔 / `surface_*`）；若分步构建，交付与验收前必须合并为单一干净网格并归正原点，再过 `audit_mesh` + `asm_scan`。
+
 ### 1.3 回执怎么读（弱模型最容易错的地方）
 
 优先级固定：

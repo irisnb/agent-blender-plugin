@@ -50,7 +50,5 @@ const r = spawnSync(process.execPath, [tsc, '-b', path.join(ROOT, 'tsconfig.buil
   env: process.env,
 })
 if (r.status !== 0) process.exit(typeof r.status === 'number' ? r.status : 1)
-const clientCode = buildClient()
-if (clientCode !== 0) process.exit(clientCode)
 console.log('build: all targets OK')
 process.exit(0)

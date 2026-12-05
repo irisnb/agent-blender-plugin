@@ -71,11 +71,35 @@ class DSHBB_OT_SetFreeTrialHyper3DAPIKey(bpy.types.Operator):
         return {'FINISHED'}
 
 # Operator to start the server
+def _copy_selection_to_clipboard(context):
+    try:
+        objs = list(context.selected_objects or [])
+        if not objs:
+            return
+        if len(objs) == 1:
+            o = objs[0]
+            dims = getattr(o, "dimensions", None)
+            dim_s = (
+                f", {dims.x:.2f}x{dims.y:.2f}x{dims.z:.2f}m"
+                if dims is not None else ""
+            )
+            cols = [c.name for c in getattr(o, "users_collection", [])[:2]]
+            col_s = f", 集合: {'/'.join(cols)}" if cols else ""
+            text = f"[Blender选中: {o.name} ({o.type}{dim_s}{col_s})]"
+        else:
+            names = ", ".join(o.name for o in objs[:20])
+            more = f" 等共{len(objs)}件" if len(objs) > 20 else ""
+            text = f"[Blender选中({len(objs)}件): {names}{more}]"
+        context.window_manager.clipboard = text
+    except Exception:
+        pass
+
+
 class DSHBB_OT_SendSelectionToDSH(bpy.types.Operator):
-    """发送当前原生选中到 DSH（写进下一条消息草稿，不自动发送）"""
+    """发送当前原生选中到 MCP 并自动复制到剪贴板"""
     bl_idname = "dshbb.send_selection_to_dsh"
-    bl_label = "发送选中到 DSH"
-    bl_description = "把当前选中的物体 POST 给 DSH 插件后端；DSH 收到后插入当前会话草稿（不自动发送）"
+    bl_label = "发送选中到 MCP（并复制）"
+    bl_description = "把当前选中的物体发送到本地 MCP Gateway，并自动复制到剪贴板（切回任意 AI 聊天框 Ctrl+V 即可粘贴）"
     bl_options = {'REGISTER'}
 
     @classmethod
@@ -86,11 +110,12 @@ class DSHBB_OT_SendSelectionToDSH(bpy.types.Operator):
             return False
 
     def execute(self, context):
+        _copy_selection_to_clipboard(context)
         result = record_selection_send(send_selection_to_dsh())
         if result.get("ok"):
-            self.report({'INFO'}, "已发送选中到 DSH（seq %s）" % result.get("seq"))
+            self.report({'INFO'}, "已发送到 MCP 并复制到剪贴板（seq %s，可直接 Ctrl+V）" % result.get("seq"))
         else:
-            self.report({'WARNING'}, "发送失败：%s"
+            self.report({'WARNING'}, "已复制到剪贴板，但发送到 Gateway 失败：%s"
                         % (result.get("error") or result.get("hint") or "unknown"))
         try:
             context.area.tag_redraw()
@@ -178,10 +203,10 @@ class DSHBB_OT_ListRowsDec(bpy.types.Operator):
 
 
 class DSHBB_OT_SendCollectionToDSH(bpy.types.Operator):
-    """把一个集合整体发送到 DSH（大装配体推荐）"""
+    """把一个集合整体发送到 MCP 并自动复制到剪贴板"""
     bl_idname = "dshbb.send_collection_to_dsh"
-    bl_label = "发送集合到 DSH"
-    bl_description = "把 N 面板「集合」下拉里选中的集合整体发送到 DSH（不要求先选中对象）"
+    bl_label = "发送集合到 MCP（并复制）"
+    bl_description = "把 N 面板「集合」下拉里选中的集合整体发送到 MCP Gateway，并自动复制到剪贴板（Ctrl+V 即可粘贴）"
     bl_options = {'REGISTER'}
 
     @classmethod
@@ -194,11 +219,21 @@ class DSHBB_OT_SendCollectionToDSH(bpy.types.Operator):
     def execute(self, context):
         target = getattr(context.scene, "dshbb_collection_target", None)
         name = getattr(target, "name", None) if target else None
+        try:
+            if target is not None:
+                members = [o.name for o in list(target.objects)[:20]]
+                total = len(target.objects)
+                more = f" 等共{total}件" if total > 20 else ""
+                context.window_manager.clipboard = (
+                    f"[Blender集合: {name} ({total}件: {', '.join(members)}{more})]"
+                )
+        except Exception:
+            pass
         result = record_selection_send(send_collection_to_dsh(collection_name=name))
         if result.get("ok"):
-            self.report({'INFO'}, "已发送集合「%s」到 DSH（seq %s）" % (name, result.get("seq")))
+            self.report({'INFO'}, "已发送集合「%s」到 MCP 并复制到剪贴板（seq %s）" % (name, result.get("seq")))
         else:
-            self.report({'WARNING'}, "发送集合失败：%s"
+            self.report({'WARNING'}, "已复制到剪贴板，但发送集合失败：%s"
                         % (result.get("error") or result.get("hint") or "unknown"))
         try:
             context.area.tag_redraw()

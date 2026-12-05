@@ -1,7 +1,6 @@
 /** blender_op：catalog 算子（plan）+ loop / opt / preset 子面。 */
 import { vTool } from '../../contracts/tool.js'
 import type { HostContext } from '../../host/context.js'
-import { ANY_SCHEMA } from '../schema-diagnostic.js'
 import { T } from '../../constants.js'
 import { renderOne } from '../../ui/cards.js'
 import { executeOp } from './execute.js'
@@ -11,10 +10,9 @@ function buildOpTool(ctx: HostContext, port: number) {
   return vTool({
     name: 'blender_op',
     description:
-      '【算子】执行 catalog 的 plan 算子（36 family / 239 op；op=catalog 看目录），以及参数搜索 loop、对象精简 opt、配方库 preset。' +
-      '执行型 op 需要 ready 的 GUI 会话；catalog / 只读 op / args.dry_run=true 不需要会话，也不会启动 Blender。' +
-      '旧工具迁移：blender_rt_plan → action=plan；blender_rt_loop → action=loop；blender_rt_opt → action=opt；blender_rt_preset → action=preset。' +
-      '写文件/改场景的算子按 write scope 申请 grant；写类操作需要人类未暂停。',
+      '【核心算子与门禁（首选入口）】执行 36 family / 239 op 契约算子（op=catalog 查目录，args={"family":"..."} 展开单族，<family>_help 查参数），以及参数搜索 loop、对象精简合并 opt、配方库 preset。' +
+      '建模前先按决策树选族：参考图/廓形 shape_* + img_*；光滑曲面 surface_loft/sweep/patch；管路 sweep_build；有机 sculpt_*；人形/载具 human_*/vehicle_*；重复阵列 generator_*；白模 blockout_*。' +
+      '交付前必跑验收链：audit_mesh → asm_scan（穿模/浮空/间隙归零）→ gate_checkpoint/gate_run/gate_deliver（三态 verdict，degraded ≠ 通过）。',
     parameters: {
       action: {
         type: 'string',
@@ -74,7 +72,14 @@ function buildOpTool(ctx: HostContext, port: number) {
           'exclusive（默认）| collection:<名> | prefix:<前缀> | object:<名>；只读 op 不需要',
       },
     },
-    output: { schema: ANY_SCHEMA, render: renderOne },
+    annotations: {
+      title: 'Blender Catalog Operations',
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    output: { render: renderOne },
     isConcurrencySafe: () => false,
     timeoutMs: T.opt,
     async execute(args: Record<string, unknown>) {

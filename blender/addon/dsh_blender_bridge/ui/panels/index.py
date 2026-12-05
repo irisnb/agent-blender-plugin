@@ -13,11 +13,11 @@ from ...ui.lists import LIST_UI_CAP, log_panel_error, sub_mode_label
 
 
 class DSHBB_PT_Panel(bpy.types.Panel):
-    bl_label = "DSH Blender Bridge"
+    bl_label = "Agent Blender Bridge"
     bl_idname = "DSHBB_PT_Panel"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "DSH Blender Bridge"
+    bl_category = "Agent Blender"
 
     def draw(self, context):
         # 包一层：任何绘制异常都记录下来（用户不方便开控制台），并尽量不把整个面板拖黑
@@ -89,23 +89,23 @@ class DSHBB_PT_Panel(bpy.types.Panel):
         port = getattr(server, "gateway_port", None) or get_gateway_port()
         if scene.dshbb_server_running and server is not None:
             if getattr(server, "connected", False):
-                col.label(text="Connected to DSH Gateway", icon="CHECKMARK")
+                col.label(text="Connected to MCP Gateway", icon="CHECKMARK")
                 col.label(text=gateway_url(port))
             else:
-                col.label(text="Waiting for DSH Gateway", icon="URL")
+                col.label(text="Waiting for MCP Gateway", icon="URL")
                 col.label(text=gateway_url(port))
                 handshake_error = getattr(server, "handshake_error", "")
                 if handshake_error:
                     col.label(text=str(handshake_error)[:120], icon="ERROR")
-            col.operator("dshbb.stop_server", text="Disconnect from DSH", icon="X")
+            col.operator("dshbb.stop_server", text="Disconnect", icon="X")
         else:
-            col.label(text="Not connected to the DSH Gateway", icon="RADIOBUT_OFF")
+            col.label(text="Not connected to MCP Gateway", icon="RADIOBUT_OFF")
             preferences = get_dshbb_addon_preferences(context)
             if preferences is not None:
                 col.prop(preferences, "gateway_port")
             else:
                 col.label(text="Gateway port: %d" % port)
-            col.operator("dshbb.start_server", text="Connect to DSH", icon="PLAY")
+            col.operator("dshbb.start_server", text="Connect to MCP", icon="PLAY")
 
     @staticmethod
     def _draw_presence(layout, context):
@@ -151,7 +151,7 @@ class DSHBB_PT_Panel(bpy.types.Panel):
     def _draw_selection(self, layout, scene, activity):
         # v1.8 · Selection → DSH（在 Blender 原生选区里选，按按钮进 DSH 下一条消息）
         layout.separator()
-        layout.label(text="Selection → DSH")
+        layout.label(text="Selection → MCP")
         sel_box = layout.box()
         selection = activity.get("selection") or {}
         sel_count = int(selection.get("count") or 0)
@@ -216,7 +216,7 @@ class DSHBB_PT_Panel(bpy.types.Panel):
         send_row = sel_box.row()
         send_row.scale_y = 1.2
         send_row.enabled = target_coll is not None
-        send_row.operator("dshbb.send_collection_to_dsh", text="发送集合到 DSH", icon="EXPORT")
+        send_row.operator("dshbb.send_collection_to_dsh", text="发送集合到 MCP", icon="EXPORT")
 
     @staticmethod
     def _draw_multi_selection(sel_box, sel_col, scene, selection, sel_count, sel_names):
@@ -225,7 +225,7 @@ class DSHBB_PT_Panel(bpy.types.Panel):
             send_row = sel_box.row()
             send_row.scale_y = 1.2
             send_row.enabled = False
-            send_row.operator("dshbb.send_selection_to_dsh", text="发送选中到 DSH", icon="EXPORT")
+            send_row.operator("dshbb.send_selection_to_dsh", text="发送选中到 MCP", icon="EXPORT")
             return
         try:
             sub_mode = str(getattr(bpy.context, "mode", "") or "")
@@ -271,7 +271,7 @@ class DSHBB_PT_Panel(bpy.types.Panel):
         send_row = sel_box.row()
         send_row.scale_y = 1.2
         send_row.enabled = True
-        send_row.operator("dshbb.send_selection_to_dsh", text="发送选中到 DSH", icon="EXPORT")
+        send_row.operator("dshbb.send_selection_to_dsh", text="发送选中到 MCP", icon="EXPORT")
         if 1 < sel_count <= 200:
             try:
                 selected_now = list(bpy.context.selected_objects or [])
@@ -299,5 +299,5 @@ class DSHBB_PT_Panel(bpy.types.Panel):
         adv_row.prop(scene, "dshbb_show_advanced", text="后端 / 高级", emboss=False,
                      icon="TRIA_DOWN" if adv_open else "TRIA_RIGHT")
         if adv_open:
-            sel_box.label(text="DSH 后端：" + dshbb_backend_url(), icon="URL")
+            sel_box.label(text="MCP 后端：" + dshbb_backend_url(), icon="URL")
             sel_box.prop(scene, "dshbb_backend_url", text="覆盖后端地址（可留空）")

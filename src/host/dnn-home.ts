@@ -49,6 +49,14 @@ export function resolveDnnHome(
   env: NodeJS.ProcessEnv = process.env,
   homedir: string = os.homedir(),
 ): DnnHomeResolution {
+  const explicitAgent = cleanEnv(env.AGENT_BLENDER_HOME)
+  if (explicitAgent) {
+    return {
+      home: path.resolve(explicitAgent),
+      source: 'env',
+      requestedFrom: 'AGENT_BLENDER_HOME=' + explicitAgent,
+    }
+  }
   const explicit = cleanEnv(env.DSH_BLENDER_HOME)
   if (explicit) {
     return {
@@ -66,9 +74,9 @@ export function resolveDnnHome(
     }
   }
   return {
-    home: path.join(homedir, '.dsh', HOME_DIR),
+    home: path.join(homedir, '.agent-blender'),
     source: 'default',
-    requestedFrom: '~/.dsh',
+    requestedFrom: '~/.agent-blender',
   }
 }
 

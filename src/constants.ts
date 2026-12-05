@@ -42,8 +42,8 @@ export const HOSTNAME = '127.0.0.1'
 
 /** 后端未就绪时的统一提示（不假设任何本机路径） */
 export const BACKEND_HINT =
-  '先确认 Blender 在运行且本仓 addon（DSH Blender Bridge v2.0+）已连接 Gateway；Gateway 由宿主管理，重启 DSH 插件即可。' +
-  '端口/工作目录/blender.exe 可用 DSH_BLENDER_* 环境变量或包根 dsh-blender.config.json 配置（见 docs/配置参考.md）。'
+  '先确认 Blender 在运行且本仓扩展（Agent Blender Bridge v2.1.1+）已连接 Gateway；Gateway 由 agent-blender-mcp 自动拉起并看护。' +
+  '端口/工作目录/blender.exe 可用 --port / --blender-exe 或 AGENT_BLENDER_* / DSH_BLENDER_* 环境变量配置。'
 
 /**
  * v0.9.2（R3）：给宿主的**静态**截止时间 —— defineTool 只收常量，不能按参数动态给。
@@ -78,27 +78,21 @@ function hostApiInfo(): string {
   try {
     const meta = import.meta as ImportMeta & { resolve?: (specifier: string) => string }
     const resolveFn = meta.resolve
-    if (typeof resolveFn !== 'function')
-      return 'dsh-tools: import.meta.resolve 不可用（node < 20.6?）'
-    const url = String(resolveFn.call(import.meta, '@deepseek-ai/dsh-tools') || '')
+    if (typeof resolveFn !== 'function') return 'mcp-sdk: import.meta.resolve unavailable'
+    const url = String(resolveFn.call(import.meta, '@modelcontextprotocol/sdk/server/index.js') || '')
     let p = url
     if (p.startsWith('file://')) p = fileURLToPath(p)
     let ver = '?'
     try {
-      const parsed: unknown = JSON.parse(
-        readFileSync(path.join(path.dirname(path.dirname(p)), 'package.json'), 'utf8'),
-      )
+      const pkgDir = path.resolve(path.dirname(p), '..', '..', '..')
+      const parsed: unknown = JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8'))
       ver = String(asRecord(parsed).version || '?')
     } catch {
-      /* 版本读不到不算错 */
+      /* ignore version read failure */
     }
-    return 'dsh-tools@' + String(ver) + ' @ ' + p
+    return '@modelcontextprotocol/sdk@' + String(ver)
   } catch (e: unknown) {
-    return (
-      'dsh-tools 解析失败：' +
-      errorMessage(e) +
-      '（插件会在载入期就失败：检查全局安装位置是否变了）'
-    )
+    return '@modelcontextprotocol/sdk resolve failed: ' + errorMessage(e)
   }
 }
 export const HOST_API = hostApiInfo()
@@ -110,4 +104,4 @@ export const ABORT_HINT =
   '本插件的内部超时通常先于宿主截止触发，正常情况看到的是上面这类可读错误。'
 
 /** 本会话在写通道上的身份（租约 holder）；跨会话共用同一个后端时用它区分 */
-export const HOLDER = process.env.DSH_BLENDER_HOLDER || 'plugin-pid-' + String(process.pid)
+export const HOLDER = process.env.DSH_BLENDER_HOLDER || 'mcp-pid-' + String(process.pid)

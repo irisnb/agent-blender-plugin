@@ -141,7 +141,7 @@ async function doctorOf(port: number): Promise<unknown> {
     return toolError(
       'backend_error',
       'doctor 失败 · ' + text(body.error),
-      'Gateway 由宿主管理：重启 DSH 插件后重试；addon 需在 Blender N 面板点 Connect',
+      'Gateway 由 agent-blender-mcp 自动管理：检查本机端口或重启 MCP 服务后重试；addon 需在 Blender N 面板已连接',
     )
   return { text: formatDoctor(body) }
 }
@@ -150,7 +150,7 @@ function notAllowed(): ReturnType<typeof toolError> {
   return toolError(
     'virtual_gui_not_allowed',
     'virtual-gui 未获人类允许',
-    '在 DSH 侧栏 Plugins → Blender 配置卡（或右侧栏 Blender Presence 面板）打开“允许 agent 启动 virtual-gui”',
+    '启动 agent-blender-mcp 时加上 --allow-virtual-gui（或设置环境变量 AGENT_BLENDER_ALLOW_VIRTUAL_GUI=1）以允许启动 virtual-gui',
     undefined,
     'session',
   )

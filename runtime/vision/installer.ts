@@ -295,7 +295,7 @@ export function buildRequirementsText(
       }
       hashes.push('--hash=sha256:' + digest)
     }
-    lines.push(pkg.requirement + ' \n  ' + hashes.join(' \n  '))
+    lines.push(pkg.requirement + ' \\\n  ' + hashes.join(' \\\n  '))
   }
   return {
     requirements: lines.join('\n') + '\n',

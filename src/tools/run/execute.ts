@@ -7,6 +7,7 @@
 import { BACKEND_HINT, T } from '../../constants.js'
 import type { AvailabilityStage } from '../../contracts/availability.js'
 import { text } from '../../contracts/dynamic.js'
+import type { ToolExecMeta } from '../../host/context.js'
 import { ensureBackend } from '../../host/backend/index.js'
 import { backendPost, jsonPayload } from '../../host/http.js'
 import { toolError } from '../errors.js'
@@ -185,7 +186,11 @@ async function tune(port: number, args: Record<string, unknown>): Promise<unknow
   return { text: 'RUN tune ' + op + ' ' + JSON.stringify(r.result ?? r) }
 }
 
-export async function executeRun(port: number, args: Record<string, unknown>): Promise<unknown> {
+export async function executeRun(
+  port: number,
+  args: Record<string, unknown>,
+  exec?: ToolExecMeta,
+): Promise<unknown> {
   const action = text(args.action).trim() || (present(args.kind) ? 'submit' : 'list')
   if (action === 'help') return { text: runHelp() }
   if (!TOOL_ACTION_SETS.blender_run.includes(action))
@@ -241,7 +246,24 @@ export async function executeRun(port: number, args: Record<string, unknown>): P
   if (action === 'wait') {
     const timeoutMs = Number(args.timeout_ms) || 120000
     const budget = Math.min(600000, Math.max(1000, timeoutMs)) + 30000
-    const body = await postQueue(port, { op: 'wait', id, timeout_ms: timeoutMs }, budget)
+    const onProgress = exec?.onProgress
+    let tick = 0
+    const startedAt = Date.now()
+    if (onProgress) onProgress(0, 100, `waiting for job ${id}`)
+    const timer = onProgress
+      ? setInterval(() => {
+          tick = Math.min(95, tick + 5)
+          const secs = Math.round((Date.now() - startedAt) / 1000)
+          onProgress(tick, 100, `job ${id} still running (${secs}s elapsed)`)
+        }, 3000)
+      : null
+    let body: Record<string, unknown>
+    try {
+      body = await postQueue(port, { op: 'wait', id, timeout_ms: timeoutMs }, budget)
+    } finally {
+      if (timer) clearInterval(timer)
+    }
+    if (onProgress) onProgress(100, 100, `job ${id} wait finished`)
     if (body.ok !== true) return failureOf(body, action)
     return {
       text: formatWait(body.job as Record<string, unknown>, body.waitedMs, body.waitTimedOut),

@@ -41,7 +41,7 @@ export async function sessionAction(
       stage: 'transport',
       root_cause: 'Gateway 不可达 · ' + text(e),
       fix:
-        '确认 DSH 插件已启动本地 Gateway（127.0.0.1:' +
+        '确认 agent-blender-mcp 已启动本地 Gateway（127.0.0.1:' +
         String(port) +
         '）；Gateway 由宿主管理，不要启动第二个 Blender 进程。',
       evidence: { action },

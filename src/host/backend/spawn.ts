@@ -38,15 +38,19 @@ export function spawnChild(port: number): string {
   //      不带这个变量会另起一个 GUI 实例（或直接被单实例锁吞掉），而不是 node 子进程；
   //   ② windowsHide：console-subsystem 可执行体在"宿主无控制台"时会新配一个控制台（#38/#43 同族）；
   //   ③ detached=false：Gateway 生命周期归 host/plugin；不 detach、不 unref，host 退出由插件清理。
+  const persistDaemon = process.env.AGENT_BLENDER_KILL_ON_EXIT !== '1'
   const logFd = openGatewayLog()
   const spawned = spawn(process.execPath, [GATEWAY_PATH, '--port', String(port)], {
     // DSH_HOST_ID makes the Gateway owner record agree with the caller's
-    // x-dsh-host-id, so a reload is the same host and another host fails closed.
+    // x-dsh-host-id, so a reload or a second MCP client shares the same persistent Gateway.
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOST_ID: hostIdentity() },
     stdio: logFd === null ? 'ignore' : ['ignore', logFd, logFd],
-    detached: false,
+    detached: persistDaemon,
     windowsHide: true,
   })
+  if (persistDaemon) {
+    spawned.unref()
+  }
   if (logFd !== null) {
     try {
       closeSync(logFd)
